@@ -1,0 +1,64 @@
+<script>
+// Fixed startGame function initialization
+function startGame(){ 
+  hideMenu(); 
+  if(lives < 1) lives = 3; 
+  score = Math.max(0, score); 
+  coins = Math.max(0, coins); 
+  currentWeapon = 'pistol'; 
+  ownedWeapons = { pistol:true }; 
+  loadLevel(0); 
+  state = 'playing'; 
+  updateHUD(); 
+  requestAnimationFrame(loop); 
+}
+
+// Fixing `updateHUD` in necessary sections
+function showMenu(){ 
+  document.getElementById('menu').style.display='flex'; 
+  state='menu'; 
+  updateHUD(); 
+}
+
+function hideMenu(){ 
+  document.getElementById('menu').style.display='none'; 
+}
+
+// Ensure weapons in `ownedWeapons` are properly initialized
+const WEAPONS = {
+  pistol: {name:'Pistol', cooldown:350, ammoCost:1, damage:1, pellets:1, price:0},
+  rapid: {name:'Rapid', cooldown:150, ammoCost:1, damage:1, pellets:1, price:150},
+  shotgun: {name:'Shotgun', cooldown:700, ammoCost:2, damage:2, pellets:5, price:300},
+  sniper: {name:'Sniper', cooldown:1200, ammoCost:3, damage:6, pellets:1, price:500}
+};
+let ownedWeapons = { pistol:true };
+
+// Ensuring correct loading of levels and HUD updates
+function loadLevel(n){
+  n = Math.max(0, Math.min(n, detailedLevels.length-1)); 
+  currentLevel = n;
+  const t = JSON.parse(JSON.stringify(detailedLevels[n])); 
+  platforms = t.platforms || [];
+  collectibles = t.collectibles || [];
+  spikes = t.spikes || [];
+  questionBlocks = t.questionBlocks || [];
+  enemies = t.enemies || [];
+  items = []; bullets = []; particles = []; camera.x = 0; 
+  player = {x:80, y:300, w:28, h:48, vx:0, vy:0, speed:3.8 + n*0.02, facing:1, jumping:false, grounded:false}; 
+  invulnerable=false; invulnEnd=0; shieldEnd=0; 
+  showingLevelTitle=true; 
+  currentSeason = seasons[n % seasons.length]; 
+  setupSeasonDecor(currentSeason); 
+  boss = t.boss ? Object.assign({}, t.boss) : null; 
+  if(boss) boss.hp = boss.maxHp; 
+  if((n+1) % 5 === 0 && n !== detailedLevels.length - 1){ 
+    miniBoss = { x: 1400, y: 220, w: 80, h:100, hp: 40 + (Math.floor(n/5)*10), maxHp: 40 + (Math.floor(n/5)*10), vx: 0.6 + Math.floor(n/10)*0.1, range: [1250, 1550], shootTimer: 0 }; 
+  } else miniBoss = null; 
+  setTimeout(()=>showingLevelTitle=false,900); 
+  updateHUD(); 
+  state='playing'; 
+  hideMenu(); 
+  hideShop(); 
+  hideEnd(); 
+}
+</script>
